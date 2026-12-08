@@ -20,11 +20,11 @@ script that shows where a machine has drifted.
 | Terminal | [WezTerm](https://wezterm.org/) | `config/wezterm/wezterm.lua` |
 | Shell | [PowerShell 7](https://github.com/PowerShell/PowerShell) | `config/powershell/profile.ps1` |
 | Prompt | [Starship](https://starship.rs/) | `config/starship/starship.toml` |
-| Editor | [Neovim](https://neovim.io/) | `config/nvim/init.lua` |
+| Editor | [Neovim](https://neovim.io/) | `config/nvim/init.lua`, `lazy-lock.json` |
 | Coding agents | [Claude Code](https://www.anthropic.com/claude-code), [Codex](https://github.com/openai/codex) | `agents/` |
 | Agent rules | one `AGENTS.md` for both agents | `agents/AGENTS.md` |
 | Agent skills | shared by both agents | `skills/` |
-| Agent terminals | [Herdr](https://herdr.dev/) (runs several agents in visible tabs) | not managed here |
+| Agent terminals | [Herdr](https://herdr.dev/) (runs several agents in visible tabs) | `config/herdr/config.toml` |
 | Token saver | [RTK](https://github.com/rtk-ai/rtk) (compacts shell output for agents) | `agents/*/RTK.md` |
 | Python | [uv](https://docs.astral.sh/uv/) | none |
 
@@ -90,6 +90,21 @@ the top. Installed to `~/.wezterm.lua`.
   `gb` branch, `gco` checkout, `gmain` switch to main, `..` up one folder.
 - `constellary` and `factory` run the Constellary CLI (my multi-agent orchestrator) from any folder.
 
+### Agent terminals: Herdr
+
+Installed to `%APPDATA%\herdr\config.toml`: Catppuccin theme, PowerShell 7 in new panes, mouse on, a
+26-column sidebar, and confirmation before closing. Keys use the **Ctrl+B** prefix:
+
+| Keys | Does |
+|---|---|
+| Ctrl+B c / Ctrl+B Shift+X | New tab / close tab |
+| Ctrl+B v / Ctrl+B - | Split vertically / horizontally |
+| Ctrl+B arrows | Move between panes |
+| Ctrl+B x | Close pane |
+| Ctrl+B w | Pick a workspace |
+
+Only the settings file is managed; Herdr's logs, sockets and saved sessions in the same folder are not.
+
 ### Editor: Neovim
 
 Dracula theme, plugins through lazy.nvim (Telescope, Oil, lualine, gitsigns), and Visual Studio style keys:
@@ -149,7 +164,7 @@ agents/
   claude/                   CLAUDE.md, RTK.md, settings.json
   codex/                    RTK.md, hooks.json, config.base.toml
 config/
-  nvim/  powershell/  starship/  wezterm/
+  herdr/  nvim/  powershell/  starship/  wezterm/
 skills/                     my own skills, for both agents
 scripts/
   install.ps1               install (backs up first; -DryRun, -Only)

@@ -65,7 +65,8 @@ back as-is:
 | `~/.wezterm.lua` | `config/wezterm/wezterm.lua` | copy |
 | `~/.config/starship.toml` | `config/starship/starship.toml` | copy |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | `config/powershell/profile.ps1` | copy |
-| `%LOCALAPPDATA%/nvim/init.lua` | `config/nvim/init.lua` | copy |
+| `%LOCALAPPDATA%/nvim/init.lua`, `lazy-lock.json` | `config/nvim/` | copy. `lazy-lock.json` changes whenever Neovim updates plugins: capture it to keep the new versions |
+| `%APPDATA%/herdr/config.toml` | `config/herdr/config.toml` | copy (never the logs, sockets or `session.json` beside it) |
 
 Never bring these into the repo, even if asked casually (explain why and offer an alternative):
 credentials and tokens (`~/.claude/.credentials.json`, `~/.codex/auth.json`, anything with a key or token),

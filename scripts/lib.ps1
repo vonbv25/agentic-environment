@@ -6,10 +6,12 @@ if ($env:AGENTIC_ENV_HOME) {
     $HomeDir = $env:AGENTIC_ENV_HOME
     $Docs = Join-Path $HomeDir 'Documents'
     $LocalApp = Join-Path $HomeDir 'AppData/Local'
+    $RoamingApp = Join-Path $HomeDir 'AppData/Roaming'
 } else {
     $HomeDir = [Environment]::GetFolderPath('UserProfile')
     $Docs = [Environment]::GetFolderPath('MyDocuments')
     $LocalApp = [Environment]::GetFolderPath('LocalApplicationData')
+    $RoamingApp = [Environment]::GetFolderPath('ApplicationData')
 }
 
 function Read-Text([string]$Path) {
@@ -80,7 +82,9 @@ function Get-ManagedItems {
     Add 'terminal' (Join-Path $HomeDir '.wezterm.lua') (FromRepo 'config/wezterm/wezterm.lua')
     Add 'shell'    (Join-Path $HomeDir '.config/starship.toml') (FromRepo 'config/starship/starship.toml')
     Add 'shell'    (Join-Path $Docs 'PowerShell/Microsoft.PowerShell_profile.ps1') (FromRepo 'config/powershell/profile.ps1')
+    Add 'terminal' (Join-Path $RoamingApp 'herdr/config.toml') (FromRepo 'config/herdr/config.toml')
     Add 'editor'   (Join-Path $LocalApp 'nvim/init.lua') (FromRepo 'config/nvim/init.lua')
+    Add 'editor'   (Join-Path $LocalApp 'nvim/lazy-lock.json') (FromRepo 'config/nvim/lazy-lock.json')
 
     $claude = Join-Path $HomeDir '.claude'
     Add 'claude' (Join-Path $claude 'AGENTS.md') (FromRepo 'agents/AGENTS.md')

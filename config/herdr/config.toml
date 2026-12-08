@@ -1,0 +1,30 @@
+onboarding = false
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[terminal]
+default_shell = "pwsh.exe"
+
+[keys]
+prefix = "ctrl+b"
+
+new_tab = "prefix+c"
+close_tab = "prefix+shift+x"
+
+split_vertical = "prefix+v"
+split_horizontal = "prefix+minus"
+
+focus_pane_left = "prefix+left"
+focus_pane_right = "prefix+right"
+focus_pane_up = "prefix+up"
+focus_pane_down = "prefix+down"
+
+close_pane = "prefix+x"
+workspace_picker = "prefix+w"
+
+[ui]
+sidebar_width = 26
+mouse_capture = true
+confirm_close = true
