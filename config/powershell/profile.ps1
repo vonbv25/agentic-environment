@@ -18,3 +18,6 @@ function gb { git branch }
 function gco { git checkout @args }
 function gmain { git switch main }
 function .. { Set-Location .. }
+# Constellary CLI from any folder (inside a project folder it picks that project)
+function constellary { uv run --project "C:\Users\vonbv\Projects\constellary" constellary @args }
+function factory { uv run --project "C:\Users\vonbv\Projects\constellary" factory @args }

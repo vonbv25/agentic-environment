@@ -5,3 +5,12 @@
 node_modules/
 secrets/
 credentials/
+# Agent state that must never be committed (the repo holds only files I wrote)
+.credentials.json
+auth.json
+*.token
+history.jsonl
+sessions/
+*.sqlite
+*.sqlite-*
+*.db
