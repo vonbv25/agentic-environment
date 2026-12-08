@@ -1,9 +1,16 @@
 # Shared by install.ps1 and check.ps1: what this repository manages, and the content each file should have.
 
 $Repo = Split-Path -Parent $PSScriptRoot
-$HomeDir = [Environment]::GetFolderPath('UserProfile')
-$Docs = [Environment]::GetFolderPath('MyDocuments')
-$LocalApp = [Environment]::GetFolderPath('LocalApplicationData')
+if ($env:AGENTIC_ENV_HOME) {
+    # Practice or test run: treat this folder as the home folder (Documents and AppData\Local inside it).
+    $HomeDir = $env:AGENTIC_ENV_HOME
+    $Docs = Join-Path $HomeDir 'Documents'
+    $LocalApp = Join-Path $HomeDir 'AppData/Local'
+} else {
+    $HomeDir = [Environment]::GetFolderPath('UserProfile')
+    $Docs = [Environment]::GetFolderPath('MyDocuments')
+    $LocalApp = [Environment]::GetFolderPath('LocalApplicationData')
+}
 
 function Read-Text([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
@@ -59,13 +66,16 @@ function Merge-CodexConfig([string]$Base, [string]$Live) {
 }
 
 # --- the managed files ---------------------------------------------------------------------------------
-# Each item: Group, Target, and Content (a script block returning what the target should contain).
+# Each item: Group, Target, and how to build what the target should contain: Kind 'copy' (Sources[0]),
+# 'join' (all Sources, one after another) or 'codex-config' (Sources[0] merged into the live target).
+# Plain data, not script blocks: closures cannot see this file's functions when the scripts are run
+# with & from an open PowerShell, which made every repo version come back empty.
 function Get-ManagedItems {
     $items = [System.Collections.Generic.List[object]]::new()
-    function Add([string]$Group, [string]$Target, [scriptblock]$Content) {
-        $items.Add([pscustomobject]@{ Group = $Group; Target = $Target; Content = $Content })
+    function Add([string]$Group, [string]$Target, [object[]]$Content) {
+        $items.Add([pscustomobject]@{ Group = $Group; Target = $Target; Kind = $Content[0]; Sources = @($Content[1..($Content.Count - 1)]) })
     }
-    function FromRepo([string]$Rel) { $p = Join-Path $Repo $Rel; return { Read-Text $p }.GetNewClosure() }
+    function FromRepo([string]$Rel) { return @('copy', (Join-Path $Repo $Rel)) }
 
     Add 'terminal' (Join-Path $HomeDir '.wezterm.lua') (FromRepo 'config/wezterm/wezterm.lua')
     Add 'shell'    (Join-Path $HomeDir '.config/starship.toml') (FromRepo 'config/starship/starship.toml')
@@ -81,28 +91,42 @@ function Get-ManagedItems {
     $codex = Join-Path $HomeDir '.codex'
     $shared = Join-Path $Repo 'agents/AGENTS.md'
     $codexRtk = Join-Path $Repo 'agents/codex/RTK.md'
-    Add 'codex' (Join-Path $codex 'AGENTS.md') ({ Join-Text @((Read-Text $shared), (Read-Text $codexRtk)) }.GetNewClosure())
+    Add 'codex' (Join-Path $codex 'AGENTS.md') @('join', $shared, $codexRtk)
     Add 'codex' (Join-Path $codex 'RTK.md') (FromRepo 'agents/codex/RTK.md')
     Add 'codex' (Join-Path $codex 'hooks.json') (FromRepo 'agents/codex/hooks.json')
     $codexCfg = Join-Path $codex 'config.toml'
     $codexBase = Join-Path $Repo 'agents/codex/config.base.toml'
-    Add 'codex' $codexCfg ({ Merge-CodexConfig (Read-Text $codexBase) (Read-Text $codexCfg) }.GetNewClosure())
+    Add 'codex' $codexCfg @('codex-config', $codexBase)
 
     $skillsDir = Join-Path $Repo 'skills'
     foreach ($skill in (Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue)) {
         foreach ($file in (Get-ChildItem -LiteralPath $skill.FullName -File -Recurse)) {
+            if ($file.FullName.Substring($skill.FullName.Length) -match '^[\\/]evals[\\/]') { continue }   # tests stay in the repo
             $rel = $file.FullName.Substring($skillsDir.Length).TrimStart('\', '/')
             $src = $file.FullName
             foreach ($root in @((Join-Path $claude 'skills'), (Join-Path $codex 'skills'))) {
-                Add 'skills' (Join-Path $root $rel) ({ Read-Text $src }.GetNewClosure())
+                Add 'skills' (Join-Path $root $rel) @('copy', $src)
             }
         }
     }
     return $items
 }
 
+function Get-WantedContent($Item) {
+    $missing = @($Item.Sources | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
+    if ($missing) { throw "Repository file missing: $($missing -join ', ')" }
+    $text = switch ($Item.Kind) {
+        'copy'         { Read-Text $Item.Sources[0] }
+        'join'         { Join-Text @($Item.Sources | ForEach-Object { Read-Text $_ }) }
+        'codex-config' { Merge-CodexConfig (Read-Text $Item.Sources[0]) (Read-Text $Item.Target) }
+        default        { throw "Unknown kind '$($Item.Kind)' for $($Item.Target)" }
+    }
+    if ([string]::IsNullOrWhiteSpace($text)) { throw "Refusing to use empty content for $($Item.Target)" }
+    return $text
+}
+
 function Get-ItemState($Item) {
-    $want = & $Item.Content
+    $want = Get-WantedContent $Item
     $have = Read-Text $Item.Target
     $norm = { param($t) (([string]$t) -split "`n" | Where-Object { $_.Trim() -ne "" }) -join "`n" }
     $state = if ($null -eq $have) { 'missing' } elseif ((& $norm $have) -eq (& $norm $want)) { 'same' } else { 'differs' }
