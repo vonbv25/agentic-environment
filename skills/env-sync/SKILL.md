@@ -5,7 +5,7 @@ description: Keep the agentic-environment repository (C:\Users\vonbv\Projects\ag
 
 # env-sync
 
-The repository `C:\Users\vonbv\Projects\agentic-environment` is the source of truth for this machine's
+The repository `\agentic-environment` is the source of truth for this machine's
 settings. `scripts/install.ps1` copies the repo onto the machine; `scripts/check.ps1` shows where they
 differ. A difference can come from either side, and copying in the wrong direction silently destroys work:
 installing over a live `settings.json` removes plugins the user just installed; capturing a stale live file
@@ -17,7 +17,7 @@ If the repo is somewhere else, the user will say so, or `$env:AGENTIC_ENV` point
 ## 1. See the drift
 
 ```powershell
-cd C:\Users\vonbv\Projects\agentic-environment
+cd ..\Projects\agentic-environment
 git status --short
 ./scripts/check.ps1 -Diff
 ```
