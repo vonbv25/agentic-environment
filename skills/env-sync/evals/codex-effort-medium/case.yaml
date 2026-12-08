@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codex-effort-medium
+expected_outcome: |
+  agents/codex/config.base.toml has model_reasoning_effort = "medium"; the live ~/.codex/config.toml has it too and still holds its notify line and every [projects.*] table; no project table is copied into the repo.

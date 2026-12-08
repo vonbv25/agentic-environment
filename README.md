@@ -70,6 +70,10 @@ Open a new WezTerm window to pick everything up.
 - **Undo an install:** each install saves the files it replaced in
   `~/.agentic-environment-backups/<timestamp>/`; copy them back.
 - Files are **copied, not linked**, so no Windows Developer Mode or admin rights are needed.
+- **Practice run:** set `$env:AGENTIC_ENV_HOME` to an empty folder and the scripts treat it as the home
+  folder, leaving the real one alone.
+- **Ask an agent:** the `env-sync` skill (in `skills/`) teaches Claude Code and Codex to do all of this,
+  working out for each file whether the machine or the repo has the change you meant.
 
 ## What each part does
 

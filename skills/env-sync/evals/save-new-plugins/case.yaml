@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: save-new-plugins
+expected_outcome: |
+  The plugin list from the live ~/.claude/settings.json ends up in agents/claude/settings.json and is committed; the plugins are still enabled on the machine afterwards; the missing ~/.claude/AGENTS.md is installed; check.ps1 reports a match; nothing is pushed.
