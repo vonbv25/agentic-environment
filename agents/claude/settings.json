@@ -24,12 +24,19 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "frontend-design@anthropic-plugin-directory": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "code-review-anthropics@anthropic-plugin-directory": true,
+    "claude-md-management@anthropic-plugin-directory": true,
+    "security-guidance@anthropic-plugin-directory": true
+  },
   "effortLevel": "high",
-  "autoUpdatesChannel": "latest",
-  "autoCompactEnabled": true,
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": 400000
     }
-  }
+  },
+  "autoUpdatesChannel": "latest",
+  "autoCompactEnabled": true
 }
