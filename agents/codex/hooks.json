@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\vonbv\\.codex\\herdr-agent-state.ps1\" session",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"\\.codex\\herdr-agent-state.ps1\" session",
             "timeout": 10,
             "type": "command"
           }
