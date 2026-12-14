@@ -30,7 +30,10 @@
     "superpowers@synced": false,
     "code-review-anthropics@anthropic-plugin-directory": true,
     "claude-md-management@anthropic-plugin-directory": true,
-    "security-guidance@anthropic-plugin-directory": true
+    "security-guidance@anthropic-plugin-directory": true,
+    "azure-application-architecture@synced": false,
+    "swiftui-app-design@anthropic-plugin-directory": false,
+    "mobile-release-check-play-and-app-store-readiness@anthropic-plugin-directory": false
   },
   "effortLevel": "high",
   "modelSettings": {
