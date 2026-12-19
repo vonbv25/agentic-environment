@@ -53,8 +53,81 @@ require("lazy").setup({
         end,
     },
     {
+        -- Edit a directory as a buffer; opened with "-". Neo-tree owns "nvim ." instead.
         "stevearc/oil.nvim",
+        opts = { default_file_explorer = false },
+    },
+    {
+        -- Sidebar project tree, like Visual Studio's Solution Explorer
+        "nvim-neo-tree/neo-tree.nvim",
+        branch = "v3.x",
+        lazy = false,
+        dependencies = {
+            "nvim-lua/plenary.nvim",
+            "MunifTanjim/nui.nvim",
+            "nvim-tree/nvim-web-devicons",
+        },
+        opts = {
+            close_if_last_window = true,
+            filesystem = {
+                follow_current_file = { enabled = true },
+                use_libuv_file_watcher = true,
+                hijack_netrw_behavior = "open_default",
+                filtered_items = {
+                    hide_dotfiles = false,
+                    hide_gitignored = true,
+                    hide_by_name = { ".git" },
+                },
+            },
+        },
+    },
+    {
+        -- Press Space (or any prefix) and wait to see the available keys
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        opts = {
+            spec = {
+                { "<leader>b", group = "buffer" },
+                { "<leader>c", group = "code" },
+                { "<leader>f", group = "find" },
+                { "<leader>g", group = "git" },
+            },
+        },
+    },
+    {
+        -- Installs language servers and tools into Neovim's data folder (added to PATH)
+        "mason-org/mason.nvim",
         opts = {},
+    },
+    {
+        "WhoIsSethDaniel/mason-tool-installer.nvim",
+        dependencies = { "mason-org/mason.nvim" },
+        opts = { ensure_installed = { "basedpyright", "ruff" } },
+    },
+    {
+        -- Default server settings used by vim.lsp.enable below
+        "neovim/nvim-lspconfig",
+    },
+    {
+        "saghen/blink.cmp",
+        version = "1.*",
+        opts = {
+            keymap = { preset = "enter" },
+            completion = { documentation = { auto_show = true } },
+            signature = { enabled = true },
+            sources = { default = { "lsp", "path", "buffer" } },
+        },
+    },
+    {
+        "stevearc/conform.nvim",
+        event = "BufWritePre",
+        cmd = "ConformInfo",
+        opts = {
+            formatters_by_ft = {
+                python = { "ruff_organize_imports", "ruff_format" },
+            },
+            format_on_save = { timeout_ms = 2000, lsp_format = "fallback" },
+        },
     },
     {
         "nvim-telescope/telescope.nvim",
@@ -96,10 +169,12 @@ map("n", "<leader>wa", "<cmd>wa<CR>", { desc = "Save all files" })
 map("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
 map("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
 
--- File explorer and buffer navigation
-map("n", "<C-o>", "<cmd>Oil<CR>", { desc = "File explorer" })
-map("n", "<leader>e", "<cmd>Oil<CR>", { desc = "File explorer" })
-map("n", "<C-w>", "<cmd>bdelete<CR>", { desc = "Close buffer" })
+-- File explorers and buffer navigation
+-- (Ctrl+O and Ctrl+W keep their Vim meanings: jump back, and window commands)
+map("n", "<leader>e", "<cmd>Neotree toggle<CR>", { desc = "Project tree" })
+map("n", "<C-A-l>", "<cmd>Neotree toggle<CR>", { desc = "Project tree" })
+map("n", "-", "<cmd>Oil<CR>", { desc = "Edit parent directory (Oil)" })
+map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Close buffer" })
 map("n", "<A-Right>", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<A-Left>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 
@@ -119,6 +194,64 @@ map("n", "<C-z>", "u", { desc = "Undo" })
 map("n", "<C-y>", "<C-r>", { desc = "Redo" })
 map("i", "<C-z>", "<C-o>u", { desc = "Undo" })
 map("i", "<C-y>", "<C-o><C-r>", { desc = "Redo" })
+
+-- Language servers: Python (basedpyright for types, ruff for lint)
+vim.diagnostic.config({
+    virtual_text = true,
+    severity_sort = true,
+    float = { border = "rounded" },
+})
+
+-- Use the project's uv virtualenv (.venv) so imports resolve
+local function venv_python(root)
+    for _, rel in ipairs({ ".venv/Scripts/python.exe", ".venv/bin/python" }) do
+        local path = vim.fs.joinpath(root, rel)
+        if vim.uv.fs_stat(path) then
+            return path
+        end
+    end
+end
+
+vim.lsp.config("basedpyright", {
+    before_init = function(_, config)
+        local python = config.root_dir and venv_python(config.root_dir)
+        if python then
+            -- Mutate in place: the client already holds a reference to this table
+            config.settings.python = vim.tbl_extend("force", config.settings.python or {}, {
+                pythonPath = python,
+            })
+        end
+    end,
+    settings = {
+        basedpyright = {
+            disableOrganizeImports = true, -- ruff does it
+            analysis = { typeCheckingMode = "standard" },
+        },
+    },
+})
+vim.lsp.enable({ "basedpyright", "ruff" })
+
+vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == "ruff" then
+            client.server_capabilities.hoverProvider = false -- basedpyright's hover is richer
+        end
+        local function bmap(lhs, rhs, desc)
+            map("n", lhs, rhs, { buffer = args.buf, desc = desc })
+        end
+        bmap("gd", telescope.lsp_definitions, "Go to definition")
+        bmap("<F12>", telescope.lsp_definitions, "Go to definition")
+        bmap("<S-F12>", telescope.lsp_references, "Find references")
+        bmap("<leader>fr", telescope.lsp_references, "Find references")
+        bmap("<leader>fs", telescope.lsp_document_symbols, "Symbols in file")
+        bmap("<leader>fd", telescope.diagnostics, "Diagnostics")
+        bmap("<F2>", vim.lsp.buf.rename, "Rename symbol")
+        bmap("<leader>cr", vim.lsp.buf.rename, "Rename symbol")
+        bmap("<leader>ca", vim.lsp.buf.code_action, "Code action")
+        bmap("<leader>cd", vim.diagnostic.open_float, "Line diagnostics")
+    end,
+})
 
 -- Lazygit in a dedicated Neovim tab
 map("n", "<leader>gg", function()

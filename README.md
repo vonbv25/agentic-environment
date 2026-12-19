@@ -107,7 +107,9 @@ Only the settings file is managed; Herdr's logs, sockets and saved sessions in t
 
 ### Editor: Neovim
 
-Dracula theme, plugins through lazy.nvim (Telescope, Oil, lualine, gitsigns), and Visual Studio style keys:
+Dracula theme, plugins through lazy.nvim (Telescope, Neo-tree, Oil, which-key, lualine, gitsigns), a Python
+setup (Mason installs basedpyright and ruff; blink.cmp completion; conform formats with ruff on save; the
+project's `.venv` is picked up), and Visual Studio style keys. Press Space and wait to see the rest:
 
 | Keys | Does |
 |---|---|
@@ -115,8 +117,12 @@ Dracula theme, plugins through lazy.nvim (Telescope, Oil, lualine, gitsigns), an
 | Ctrl+Shift+F | Search the project |
 | Ctrl+F | Find in the current file |
 | Ctrl+S / Ctrl+Shift+S | Save / save all |
-| Ctrl+O, Space e | File explorer |
-| Ctrl+W | Close buffer |
+| Space e, Ctrl+Alt+L | Project tree (Neo-tree sidebar) |
+| - | Edit the current folder as text (Oil) |
+| Space bd | Close buffer |
+| F12, gd / Shift+F12 | Go to definition / find references |
+| F2 / Space ca | Rename symbol / code action |
+| Space fs / Space fd | Symbols in file / diagnostics |
 | Alt+Left / Alt+Right | Previous / next buffer |
 | Ctrl+G | Go to line |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
